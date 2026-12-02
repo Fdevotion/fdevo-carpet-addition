@@ -358,3 +358,64 @@ tasks.register('ghFetch') {
         println '[ref] 已写入 tools/ref/'
     }
 }
+// 修改仓库描述 / 主页（需要 token）
+tasks.register('ghMeta') {
+    group = 'github'
+    description = '更新仓库简介等元数据'
+    doLast {
+        def owner = ghProperty('ghOwner', '')
+        def repo = ghProperty('ghRepo', 'fdevo-carpet-addition')
+        def tokenFile = ghProperty('ghTokenFile', 'tools/.gh-token')
+        def token = ghProperty('ghToken', '')
+        if (!token && file(tokenFile).exists()) {
+            token = file(tokenFile).text.trim()
+        }
+        def payload = groovy.json.JsonOutput.toJson([
+                description: ghProperty('ghDesc', '一个 carpet 的附属，添加了一些实用和非原版的功能（Fabric 26.3）'),
+                homepage   : ghProperty('ghHomepage', '')
+        ])
+        def resp = ghApi(token, 'PATCH', "https://api.github.com/repos/${owner}/${repo}", payload)
+        println "[gh] meta -> ${resp.status}"
+        if (resp.status == 200) {
+            def json = new groovy.json.JsonSlurper().parseText(resp.body)
+            println "[gh] description=${json.description}"
+        } else {
+            println "[gh] 失败：${resp.body}"
+        }
+    }
+}
+// 下载许可证正文（JVM 走系统代理，pwsh 的 schannel 连不上，所以放在 Gradle 里做）
+tasks.register('fetchLicense') {
+    group = 'github'
+    description = '下载 GNU LGPL-3.0 / GPL-3.0 正文到 LICENSE 与 COPYING'
+    doLast {
+        def dl = { String url -> ghClient().send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(url))
+                .header('User-Agent', 'fdevo-build').GET().build(), java.net.http.HttpResponse.BodyHandlers.ofString()).body() }
+        def lgpl = dl('https://www.gnu.org/licenses/lgpl-3.0.txt')
+        def gpl = dl('https://www.gnu.org/licenses/gpl-3.0.txt')
+        println "[lic] lgpl=${lgpl.length()} gpl=${gpl.length()}"
+        if (lgpl.length() < 5000 || gpl.length() < 20000) {
+            throw new GradleException('下载到的许可证正文长度异常，未覆盖本地文件')
+        }
+        new File(project.projectDir, 'LICENSE').setText(lgpl, 'UTF-8')
+        new File(project.projectDir, 'COPYING').setText(gpl, 'UTF-8')
+        println '[lic] 已写入 LICENSE (LGPL-3.0) 与 COPYING (GPL-3.0)'
+    }
+}
+// 只读：打印 GitHub 侦测到的许可证（改 LICENSE 之后用来确认）
+tasks.register('ghLicense') {
+    group = 'github'
+    description = '查看 GitHub 侦测到的仓库许可证'
+    doLast {
+        def owner = ghProperty('ghOwner', '')
+        def repo = ghProperty('ghRepo', 'fdevo-carpet-addition')
+        def info = ghApi('', 'GET', "https://api.github.com/repos/${owner}/${repo}")
+        if (info.status != 200) {
+            throw new GradleException("读取仓库失败：${info.status}")
+        }
+        def json = new groovy.json.JsonSlurper().parseText(info.body)
+        def lic = json.license
+        println "[gh] license=${lic == null ? 'null' : "${lic.spdx_id} / ${lic.name}"}"
+        println "[gh] pushed_at=${json.pushed_at} size=${json.size}KB"
+    }
+}

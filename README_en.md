@@ -1,6 +1,6 @@
 # Fdevo-Carpet-Addition
 
-[![License](https://img.shields.io/github/license/itooken/fdevo-carpet-addition)](https://choosealicense.com/licenses/mit/)
+[![License](https://img.shields.io/github/license/itooken/fdevo-carpet-addition)](https://www.gnu.org/licenses/lgpl-3.0.html)
 [![Release](https://img.shields.io/github/v/release/itooken/fdevo-carpet-addition?color=00AF5C&label=Release&logo=github)](https://github.com/itooken/fdevo-carpet-addition/releases)
 [![GitHub downloads](https://img.shields.io/github/downloads/itooken/fdevo-carpet-addition/total?color=161616&label=GitHub%20downloads&logo=github)](https://github.com/itooken/fdevo-carpet-addition/releases)
 [![Minecraft](https://img.shields.io/badge/Minecraft-26.3-3fb950)](https://minecraft.net)
@@ -70,4 +70,9 @@ persisted in `world/carpet.conf`.
 
 ## License
 
-[MIT](LICENSE) © 2026 itooken
+[GNU LGPL v3.0](LICENSE) © 2026 itooken
+
+This mod is released under **LGPL-3.0**: you may use, modify and redistribute it, including as part of a modpack.
+If you redistribute a modified version of this mod, it must stay under the same license.
+The license text is in [LICENSE](LICENSE); the referenced [GPL-3.0](COPYING) text is included as well.
+

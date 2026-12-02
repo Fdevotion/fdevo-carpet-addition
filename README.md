@@ -1,6 +1,6 @@
 # Fdevo-Carpet-Addition
 
-[![License](https://img.shields.io/github/license/itooken/fdevo-carpet-addition)](https://choosealicense.com/licenses/mit/)
+[![License](https://img.shields.io/github/license/itooken/fdevo-carpet-addition)](https://www.gnu.org/licenses/lgpl-3.0.html)
 [![Release](https://img.shields.io/github/v/release/itooken/fdevo-carpet-addition?color=00AF5C&label=Release&logo=github)](https://github.com/itooken/fdevo-carpet-addition/releases)
 [![GitHub downloads](https://img.shields.io/github/downloads/itooken/fdevo-carpet-addition/total?color=161616&label=GitHub%20downloads&logo=github)](https://github.com/itooken/fdevo-carpet-addition/releases)
 [![Minecraft](https://img.shields.io/badge/Minecraft-26.3-3fb950)](https://minecraft.net)
@@ -19,6 +19,12 @@ fdevo 的 Carpet 附属模组：把「折跃门」「投影容器」「刷怪笼
 - 📦 **投影容器界面** — 准星对着 Litematica 投影里的容器按鼠标中键，直接打开它的物品界面；左键点格子就把该物品记成 `/fsa replace` 的被替换物；带旋转 / 镜像的投影也能认
 - ⛏ **精准采集刷怪笼** — 精准采集镐挖刷怪笼会把它连生物数据一起带走，放回去还是原来那只
 - 另外还有 30+ 条实用规则（无限水、更好的扳手、区块加载器、观察者区域……），见 [规则清单](docs/rules.md)
+
+## 截图
+
+| 自定义折跃门的光柱（名字决定颜色） | 静止时与普通折跃门一致 |
+| --- | --- |
+| ![光柱](docs/beam_flash.png) | ![静止](docs/beam_idle.png) |
 
 ## 依赖
 
@@ -59,4 +65,9 @@ fdevo 的 Carpet 附属模组：把「折跃门」「投影容器」「刷怪笼
 
 ## 许可
 
-[MIT](LICENSE) © 2026 itooken
+[GNU LGPL v3.0](LICENSE) © 2026 itooken
+
+本模组以 **LGPL-3.0**（GNU 宽通用公共许可证第 3 版）发布：可以自由使用、修改、分发，也可以丢进整合包里一起发；
+修改后的本模组代码需要以同样的协议开源。协议正文见 [LICENSE](LICENSE)，
+它引用的 [GPL-3.0](COPYING) 正文也一并放在仓库里。
+

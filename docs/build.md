@@ -98,5 +98,5 @@ AMS / TIS / REMS 能出现，是因为它们把规则注册进了主管理器。
       },
       ```
 - [ ] `icon.png` 是 128×128（已生成在 `assets/fdevo-carpet-addition/icon.png`，可用 `tools/gen_icon.py` 重画）
-- [ ] `license` 与仓库里的 LICENSE 一致（当前声明 MIT）
+- [ ] `license` 与仓库里的 LICENSE 一致（当前声明 LGPL-3.0，正文在 `LICENSE`，它引用的 GPL-3.0 在 `COPYING`）
 
