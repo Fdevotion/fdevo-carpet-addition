@@ -276,3 +276,54 @@ tasks.register('ghInfo') {
         }
     }
 }
+// 发布后核对：仓库内容、文件数、Release 附件（只读）
+tasks.register('ghVerify') {
+    group = 'github'
+    description = '发布后核对仓库内容与 Release 附件'
+    doLast {
+        def owner = ghProperty('ghOwner', '')
+        def repo = ghProperty('ghRepo', 'fdevo-carpet-addition')
+        def tokenFile = ghProperty('ghTokenFile', 'tools/.gh-token')
+        def token = ghProperty('ghToken', '')
+        if (!token && file(tokenFile).exists()) {
+            token = file(tokenFile).text.trim()
+        }
+        def info = ghApi(token, 'GET', "https://api.github.com/repos/${owner}/${repo}")
+        def json = new groovy.json.JsonSlurper().parseText(info.body)
+        println "[verify] repo=${json.full_name} size=${json.size}KB default=${json.default_branch} pushed=${json.pushed_at}"
+        def tree = ghApi(token, 'GET', "https://api.github.com/repos/${owner}/${repo}/git/trees/${json.default_branch}?recursive=1")
+        def treeJson = new groovy.json.JsonSlurper().parseText(tree.body)
+        println "[verify] 仓库文件数=${treeJson.tree.count { it.type == 'blob' }} truncated=${treeJson.truncated}"
+        println "[verify] 根目录：" + treeJson.tree.findAll { it.type == 'blob' && !it.path.contains('/') }.collect { it.path }.join(', ')
+        println "[verify] 有没有把 libs/ 或 build/ 带上去：" + (treeJson.tree.any { it.path.startsWith('libs/') || it.path.startsWith('build/') })
+        def releases = ghApi(token, 'GET', "https://api.github.com/repos/${owner}/${repo}/releases")
+        def releaseList = new groovy.json.JsonSlurper().parseText(releases.body)
+        releaseList.each { rel ->
+            println "[verify] release ${rel.tag_name} name='${rel.name}' draft=${rel.draft} assets=${rel.assets.size()}"
+            rel.assets.each { a -> println "[verify]   asset ${a.name} ${a.size} 字节 download=${a.browser_download_url}" }
+        }
+    }
+}
+// 设置仓库 Topics（需要 token，classic PAT 的 repo 权限即可）
+tasks.register('ghTopics') {
+    group = 'github'
+    description = '给仓库设置 Topics'
+    doLast {
+        def owner = ghProperty('ghOwner', '')
+        def repo = ghProperty('ghRepo', 'fdevo-carpet-addition')
+        def tokenFile = ghProperty('ghTokenFile', 'tools/.gh-token')
+        def token = ghProperty('ghToken', '')
+        if (!token && file(tokenFile).exists()) {
+            token = file(tokenFile).text.trim()
+        }
+        def topics = ghProperty('ghTopicList', 'minecraft,fabric,carpet,fabric-mod,minecraft-mod,carpet-addition').split(',') as List
+        def payload = groovy.json.JsonOutput.toJson([names: topics])
+        def resp = ghApi(token, 'PUT', "https://api.github.com/repos/${owner}/${repo}/topics", payload)
+        println "[gh] topics -> ${resp.status}"
+        if (resp.status == 200) {
+            println "[gh] 现在的话题：" + new groovy.json.JsonSlurper().parseText(resp.body).names.join(', ')
+        } else {
+            println "[gh] 失败：${resp.body}"
+        }
+    }
+}

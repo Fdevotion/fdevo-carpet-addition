@@ -1,0 +1,81 @@
+name: 报告 Bug / 问题反馈
+description: 规则行为不对、游戏崩溃、和别的模组冲突都可以用这个
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请尽量把下面几项填全，尤其是**规则名**和 `latest.log`，缺了这两样基本没法定位。
+
+  - type: input
+    id: mc-version
+    attributes:
+      label: Minecraft 版本
+      placeholder: 26.3
+    validations:
+      required: true
+
+  - type: input
+    id: fca-version
+    attributes:
+      label: FCA 版本
+      description: 在 Mod Menu 里能看到，或者看 mods 里的 jar 文件名
+      placeholder: 0.41.0
+    validations:
+      required: true
+
+  - type: input
+    id: loader
+    attributes:
+      label: 加载器 / Carpet 版本
+      placeholder: Fabric Loader 0.20.1 + Carpet 26.3+v260915
+    validations:
+      required: true
+
+  - type: input
+    id: rule
+    attributes:
+      label: 相关规则名
+      description: 例如 `customEndGateway`、`endGatewayItemMirror`、`replaceFiller`；不是规则问题就写「无」
+      placeholder: endGatewayItemMirror
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请按顺序写清楚，能贴命令就贴命令（`/setblock`、`/data merge`、`/summon` 之类）
+      placeholder: |
+        1. /fca endGatewayItemMirror true
+        2. 在 (20,-61,20) 放一扇门，配对门在 (30,-61,20)
+        3. 从上方丢一个物品进去
+        4. 期望从下面的面出来，实际……
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为 vs 实际行为
+    validations:
+      required: true
+
+  - type: textarea
+    id: mods
+    attributes:
+      label: 相关模组列表
+      description: 装了 Litematica / MaLiLib / FAF / OptiFine 之类的话请注明版本
+      placeholder: Litematica 0.29.2、MaLiLib 0.30.3、Fdevo_auxiliary_function 0.1.0
+    validations:
+      required: false
+
+  - type: textarea
+    id: log
+    attributes:
+      label: latest.log
+      description: 把 `.minecraft/logs/latest.log` 里相关的那几十行贴上来（有崩溃就贴 crash-report）。太长的话传个文件或者贴 gist 链接
+      render: text
+    validations:
+      required: false

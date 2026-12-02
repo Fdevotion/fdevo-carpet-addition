@@ -1,5 +1,13 @@
 # fdevo-carpet-addition
 
+[![Minecraft](https://img.shields.io/badge/Minecraft-26.3-3fb950?style=flat-square)](https://minecraft.net)
+[![Fabric](https://img.shields.io/badge/Loader-Fabric-dbd0a1?style=flat-square)](https://fabricmc.net)
+[![Carpet](https://img.shields.io/badge/Requires-Carpet%2026.3-e0533c?style=flat-square)](https://modrinth.com/mod/carpet)
+[![License](https://img.shields.io/badge/License-MIT-58a6ff?style=flat-square)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/itooken/fdevo-carpet-addition?label=Release&style=flat-square)](https://github.com/itooken/fdevo-carpet-addition/releases)
+
+**[⬇ 下载最新版](https://github.com/itooken/fdevo-carpet-addition/releases/latest)** — 把 jar 丢进 `mods/` 就能用（需要 Fabric Loader 0.20.1+、Carpet 26.3、Java 25）。
+
 fdevo 的 Carpet 附属模组（Fabric / Minecraft 26.3）。通过 Carpet 的 `CarpetExtension` API 注册一组自己的规则，
 规则命令是 `/carpet <规则>`（0.39.0 起并入 Carpet 主管理器）与 `/fca`（本模组自己的入口），配置持久化到 `world/carpet.conf`（旧的 `world/fca.conf` 首次启动自动迁移）。
 
@@ -8,6 +16,7 @@ fdevo 的 Carpet 附属模组（Fabric / Minecraft 26.3）。通过 Carpet 的 `
 - Minecraft 26.3 + Fabric Loader >= 0.19.5
 - [Carpet](https://modrinth.com/mod/carpet) >= 26.3（`fabric-carpet-26.3`，仅编译期需要；运行时由 Carpet 提供）
 - Fabric API
+- 可选：[Litematica](https://modrinth.com/mod/litematica) + [MaLiLib](https://modrinth.com/mod/malilib)（投影容器界面）、[Fdevo Auxiliary Function](https://github.com/itooken)（中键快捷键挂在它的「FCA」配置标签里）
 
 ## 构建
 
