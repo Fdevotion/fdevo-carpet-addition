@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "fdevo-carpet-addition",
+  "version": "${version}",
+  "name": "Fdevo Carpet Addition",
+  "description": "Carpet 附属：给 Carpet 服务器加一组 fdevo 的规则与工具。",
+  "authors": ["fdevo"],
+  "license": "MIT",
+  "icon": "assets/fdevo-carpet-addition/icon.png",
+  "environment": "*",
+  "mixins": [
+    "fdevo.mixins.json",
+    {
+      "config": "fdevo.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "entrypoints": {
+    "main": ["com.fdevo.carpetaddition.FdevoCarpetAddition"],
+    "client": ["com.fdevo.carpetaddition.client.ReplaceFillerClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "carpet": ">=26.3"
+  },
+  "custom": {
+    "modmenu": {
+      "parent": "carpet"
+    }
+  }
+}

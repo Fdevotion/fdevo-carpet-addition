@@ -1,0 +1,153 @@
+plugins {
+    // 26.x 用原版 loom（无 remap 后缀）；依赖一律走 implementation（26.x 时代的 mod 依赖配置不再适用）。
+    // 版本写成 1.17-SNAPSHOT：本机 gradle 缓存里只有这个 marker（Loom 会解析到 1.17.21 的实现 jar），
+    // 写死 1.17.21 反而在离线环境里解析不到插件 marker。
+    id 'net.fabricmc.fabric-loom' version "1.17-SNAPSHOT"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    // 26.1 起 Minecraft 不再混淆，Mojang 官方类名直接用，因此没有映射声明。
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    // Carpet 只在线下提供 API jar：编译期可见，运行期由服务端 mods 里的 carpet 提供（compileOnly 不会打进产物）。
+    compileOnly files('libs/fabric-carpet-26.3.jar')
+    // 客户端那一半（/fca replace 改投影容器）编译期引用投影与 malilib；运行期由玩家客户端提供。
+    // 专用服务器不会加载这些类（入口点声明在 fabric.mod.json 的 client 段）。
+    compileOnly files('libs/litematica-fabric-26.3-0.29.1.jar')
+    compileOnly files('libs/malilib-fabric-26.3-0.30.2.jar')
+}
+
+loom {
+    runs {
+        // 本机联调用的客户端（工坊探针用不了 Fabric 26.3，这里只用来验证客户端 mixin 能正常加载）。
+        client {
+            client()
+            configName = 'FCA Client'
+            runDir = 'run'
+        }
+        // 真机画面验收专用：直接进 run/saves/fca-visual（由 tools/make_visual_world.py 准备），
+        // 出生点对着测试用的 MAX / MIN 折跃门，用来截光柱颜色的图。
+        clientVisual {
+            client()
+            configName = 'FCA Client Visual'
+            runDir = 'run'
+            programArgs('--quickPlaySingleplayer', 'fca-visual')
+        }
+        // 本机验收用的无头测试服：run-test/ 下独立世界，端口 25566，RCON 25575（配置在 run-test/server.properties）。
+        testServer {
+            server()
+            configName = 'FCA Test Server'
+            runDir = 'run-test'
+            programArgs('--port', '25566', '--nogui')
+        }
+    }
+}
+
+// 本机环境补丁：这台机器上的 loom 变换步骤会产出空 jar（22 字节的 zip），于是编译期完全看不到
+// net.minecraft.*。编译前用 libs/minecraft-merged.jar（完整的官方 merged jar）覆盖工程
+// loom-cache 里的空产物。换到正常机器上，此块无副作用（文件不小于 1KB 就不动）。
+tasks.named('compileJava') {
+    doFirst {
+        def goodJar = file('libs/minecraft-merged.jar')
+        if (goodJar.exists() && goodJar.length() > 1024) {
+            fileTree(dir: "$projectDir/.gradle/loom-cache/minecraftMaven", include: '**/minecraft-merged-*.jar').each { f ->
+                if (f.exists() && f.length() < 1024) {
+                    java.nio.file.Files.copy(goodJar.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                    logger.lifecycle("[fdevo] replaced empty loom jar: ${f.name}")
+                }
+            }
+        }
+    }
+}
+
+processResources {
+    // expand 的替换值不是 Gradle 的默认输入：不声明的话改了 version 任务仍判 UP-TO-DATE，
+    // 产出的 fabric.mod.json 会一直停在旧版本号。
+    inputs.property('version', project.version)
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+java {
+    // 目标 Java 25：本机通过 gradle.properties 的 org.gradle.java.home 指向 JDK 25。
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release.set(25)
+}
+
+// 构建后自动把 jar 投递到本机 Fabric 26.3 客户端 mods 目录（目录不存在就跳过）。
+// build 通过 finalizedBy 自动触发，所以以后每次 `gradlew build`（含工坊构建）都会同步到客户端。
+def clientModsDir = file('D:/Games/mc/profiles/26.3-Fabric 0.20.1/mods')
+def jarBaseName = project.base.archivesName.get()
+tasks.register('deployToClient') {
+    description = '把构建产物 jar 同步到本机 Fabric 26.3 客户端 mods 目录'
+    group = 'build'
+    dependsOn tasks.named('jar')
+    onlyIf { clientModsDir.exists() }
+    doLast {
+        // 客户端开着的时候 jar 可能被占用：投递失败只警告，不把构建判失败。
+        try {
+            // 先删掉 mods 里的旧版本，避免同一个模组堆出好几份（*.jar.bak 不动）。
+            delete(fileTree(clientModsDir) { include "${jarBaseName}-*.jar" })
+            copy {
+                from layout.buildDirectory.dir('libs')
+                include "${jarBaseName}-*.jar"
+                exclude '*-sources.jar'
+                into clientModsDir
+            }
+            println "[fdevo] 已投递 ${jarBaseName}-${project.version}.jar -> ${clientModsDir}"
+        } catch (Exception e) {
+            logger.warn("[fdevo] 投递到客户端 mods 失败（游戏是否开着？）: ${e.message}")
+        }
+    }
+}
+
+tasks.named('build') { finalizedBy 'deployToClient' }
+
+
+// ---- GitHub publish helpers -------------------------------------------------
+tasks.register('ghProbe') {
+    group = 'github'
+    description = 'Check whether this machine can reach the GitHub API'
+    doLast {
+        def client = java.net.http.HttpClient.newBuilder()
+                .connectTimeout(java.time.Duration.ofSeconds(15))
+                .build()
+        def req = java.net.http.HttpRequest.newBuilder(java.net.URI.create('https://api.github.com/zen'))
+                .timeout(java.time.Duration.ofSeconds(25))
+                .header('User-Agent', 'fca-gradle-probe')
+                .GET().build()
+        try {
+            def resp = client.send(req, java.net.http.HttpResponse.BodyHandlers.ofString())
+            println "GH_PROBE ok status=${resp.statusCode()} body=${resp.body()}"
+        } catch (Exception e) {
+            println "GH_PROBE failed: ${e.class.name}: ${e.message}"
+        }
+    }
+}
+// GitHub 发布脚本（ghPublish 任务），细节见 tools/gh-publish.gradle
+apply from: 'tools/gh-publish.gradle'

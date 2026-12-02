@@ -1,0 +1,15 @@
+.gradle/
+build/
+run/
+run-test/
+run-data/
+.idea/
+*.iml
+.mcstudio/
+
+# GitHub 发布用：token 文件和调试截图不进仓库
+.gh/
+tools/.gh-token
+tools/*.png
+*.bak
+build.gradle.bak

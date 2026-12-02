@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.fdevo.carpetaddition.mixin.client",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "TheEndGatewayRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.fdevo.carpetaddition.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "BlockItemSpawnerDataMixin",
+    "BlockPlayerDestroyMixin",
+    "BlockStateBaseMixin",
+    "DragonEggHooksMixin",
+    "DropsToInventoryMixin",
+    "EnderDragonFightAccessor",
+    "EndGatewayBlockMixin",
+    "EndGatewayPortalTickMixin",
+    "LavaFluidDeepslateMixin",
+    "LavaFluidTuffMixin",
+    "LiquidBlockDeepslateMixin",
+    "LiquidBlockTuffMixin",
+    "NoAirborneMiningPenaltyMixin",
+    "NoSubmergedMiningPenaltyMixin",
+    "ObserverBlockMixin",
+    "ServerChunkCacheAccessor",
+    "ServerPlayerGameModeMixin",
+    "TheEndGatewayBlockEntityMixin",
+    "TicketStorageAccessor",
+    "TraderTradeMixin",
+    "WanderingTraderDespawnMixin",
+    "WanderingTraderSpawnerMixin",
+    "VaultBlockEntityMixin",
+    "BlockItemPlaceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
