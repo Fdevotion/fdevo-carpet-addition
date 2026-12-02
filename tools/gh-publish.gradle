@@ -327,3 +327,34 @@ tasks.register('ghTopics') {
         }
     }
 }
+// 拉取任意 GitHub 仓库的 README / 文件树（只读，公开仓库不需要 token），用来参考别人的排版
+tasks.register('ghFetch') {
+    group = 'github'
+    description = '把参考仓库的 README 和文件树存到 tools/ref/ 下'
+    doLast {
+        def refOwner = ghProperty('refOwner', 'liuyuexiaoyu1')
+        def refRepo = ghProperty('refRepo', 'Carpet-Igny-Addition')
+        def outDir = file('tools/ref')
+        outDir.mkdirs()
+        def info = ghApi('', 'GET', "https://api.github.com/repos/${refOwner}/${refRepo}")
+        println "[ref] repo -> ${info.status}"
+        if (info.status == 200) {
+            def json = new groovy.json.JsonSlurper().parseText(info.body)
+            file('tools/ref/repo.json').text = groovy.json.JsonOutput.prettyPrint(info.body)
+            println "[ref] description=${json.description} topics=${json.topics} stars=${json.stargazers_count}"
+        }
+        def readme = ghApi('', 'GET', "https://api.github.com/repos/${refOwner}/${refRepo}/readme",
+                null, 'application/vnd.github.raw')
+        println "[ref] readme -> ${readme.status} (${readme.body.length()} 字符)"
+        if (readme.status == 200) {
+            file('tools/ref/README.md').text = readme.body
+        }
+        def tree = ghApi('', 'GET', "https://api.github.com/repos/${refOwner}/${refRepo}/git/trees/${ghProperty('refBranch', 'main')}?recursive=1")
+        if (tree.status == 200) {
+            def treeJson = new groovy.json.JsonSlurper().parseText(tree.body)
+            file('tools/ref/tree.txt').text = treeJson.tree.findAll { it.type == 'blob' }.collect { it.path }.sort().join('\n')
+            println "[ref] 文件数=${treeJson.tree.count { it.type == 'blob' }}"
+        }
+        println '[ref] 已写入 tools/ref/'
+    }
+}
