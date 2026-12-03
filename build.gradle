@@ -113,13 +113,15 @@ tasks.register('deployToClient') {
         try {
             // 先删掉 mods 里的旧版本，避免同一个模组堆出好几份（*.jar.bak 不动）。
             delete(fileTree(clientModsDir) { include "${jarBaseName}-*.jar" })
+            // 只投递本次构建的 jar：build/libs 里可能还留着旧版本的产物，
+            // 用通配符会把旧版本一起拷过去，客户端就会因为「同一个 mod 出现两份」直接报错。
+            def deployedJar = "${jarBaseName}-${project.version}.jar"
             copy {
                 from layout.buildDirectory.dir('libs')
-                include "${jarBaseName}-*.jar"
-                exclude '*-sources.jar'
+                include deployedJar
                 into clientModsDir
             }
-            println "[fdevo] 已投递 ${jarBaseName}-${project.version}.jar -> ${clientModsDir}"
+            println "[fdevo] 已投递 ${deployedJar} -> ${clientModsDir}"
         } catch (Exception e) {
             logger.warn("[fdevo] 投递到客户端 mods 失败（游戏是否开着？）: ${e.message}")
         }
