@@ -1,8 +1,12 @@
 package com.fdevo.carpetaddition.mixin;
 
+import com.fdevo.carpetaddition.FdevoSettings;
+import com.fdevo.carpetaddition.helpers.rule.endGateway.GatewayCooldownAccess;
 import com.fdevo.carpetaddition.helpers.rule.endGateway.GatewayItemMirrorHelper;
+import com.fdevo.carpetaddition.helpers.rule.endGateway.GatewayPlayerCooldownHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.Level;
@@ -31,6 +35,23 @@ public abstract class EndGatewayBlockMixin {
                                     InsideBlockEffectApplier effectApplier, boolean insideBlock,
                                     CallbackInfo ci) {
         if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        // 「折跃门玩家传送冷却」打开后：方块自己的冷却不再拦任何人——
+        // 冷却只记在玩家身上，生物 / 掉落物 / 末影珍珠随便穿。
+        if (FdevoSettings.endGatewayPlayerCooldown
+                && level.getBlockEntity(pos) instanceof TheEndGatewayBlockEntity gatewayEntity
+                && gatewayEntity instanceof GatewayCooldownAccess access
+                && access.fcaTeleportCooldown() > 0) {
+            access.fcaSetTeleportCooldown(0);
+        }
+        // 玩家冷却：只在「再进一次」时拦，第一次进入照常交给原版传送。
+        if (entity instanceof ServerPlayer player) {
+            if (GatewayPlayerCooldownHelper.isBlocked(serverLevel, player)) {
+                ci.cancel();
+                return;
+            }
+            GatewayPlayerCooldownHelper.markEntry(serverLevel, player);
             return;
         }
         if (level.getBlockEntity(pos) instanceof TheEndGatewayBlockEntity gateway

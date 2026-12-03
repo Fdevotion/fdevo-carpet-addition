@@ -88,6 +88,12 @@ public final class FcaRulePersistence {
                     ? new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8))
                     : new ArrayList<>();
 
+            // 早先用 PowerShell 写过的配置首行可能带 BOM，Carpet 会把 BOM 当成规则名的一部分，
+            // 日志里就是 "Carpet Mod Setting ﻿# is not a valid rule - ignoring..."。读进来先剥掉。
+            if (!lines.isEmpty() && lines.get(0).startsWith("\uFEFF")) {
+                lines.set(0, lines.get(0).substring(1));
+            }
+
             // 旧的同名行先摘掉（Carpet 允许大小写不一致，这里也按忽略大小写比）。
             lines.removeIf(line -> ruleNameOf(line).equalsIgnoreCase(rule));
             lines.add(rule + " " + value);

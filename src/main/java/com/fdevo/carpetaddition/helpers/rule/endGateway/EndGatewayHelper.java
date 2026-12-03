@@ -58,6 +58,21 @@ public final class EndGatewayHelper {
     }
 
     /**
+     * 这 12 格里**有没有任意一格**是基岩——用来区分「折跃门摆法」和「单纯垫了一块基岩」。
+     *
+     * <p>返回门规则要求「龙蛋下面只有一块基岩」，而折跃门摆法的环上也是基岩，
+     * 用这个方法就能把两种情况分开，避免两条规则又抢同一颗蛋。</p>
+     */
+    public static boolean hasAnyRingBedrock(Level level, BlockPos eggPos) {
+        for (int[] offset : BEDROCK_OFFSETS) {
+            if (level.getBlockState(eggPos.offset(offset[0], offset[1], offset[2])).is(Blocks.BEDROCK)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * 点到基岩环上的某一格时，反推出环中间那颗龙蛋的位置（没有就返回 null）。
      *
      * <p>为什么需要：玩家站在地板上时眼睛高度（约 1.62 格）正好和环的上层基岩齐平，

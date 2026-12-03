@@ -43,7 +43,7 @@ fdevo 的 Carpet 附属模组：把「折跃门」「投影容器」「刷怪笼
 
 | 游戏版本 | 开发状态 | 当前版本 |
 | --- | --- | --- |
-| 26.3 | 维护中 | 0.43.0 |
+| 26.3 | 维护中 | 0.44.0 |
 
 ## 文档
 
@@ -55,7 +55,7 @@ fdevo 的 Carpet 附属模组：把「折跃门」「投影容器」「刷怪笼
 
 ## 下载
 
-- [GitHub Releases](https://github.com/Fdevotion/fdevo-carpet-addition/releases/latest) — `fdevo-carpet-addition-0.43.0.jar`
+- [GitHub Releases](https://github.com/Fdevotion/fdevo-carpet-addition/releases/latest) — `fdevo-carpet-addition-0.44.0.jar`
 
 ## 快速开始
 

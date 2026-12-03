@@ -2,6 +2,8 @@ package com.fdevo.carpetaddition.helpers.rule.exitPortal;
 
 import com.fdevo.carpetaddition.FdevoCarpetAddition;
 import com.fdevo.carpetaddition.FdevoSettings;
+import com.fdevo.carpetaddition.helpers.rule.endGateway.EggGatewayStore;
+import com.fdevo.carpetaddition.helpers.rule.endGateway.EndGatewayHelper;
 import com.fdevo.carpetaddition.mixin.EnderDragonFightAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -62,8 +64,23 @@ public final class ExitPortalHelper {
         if (!level.getBlockState(pos).is(Blocks.DRAGON_EGG)) {
             return InteractionResult.PASS;
         }
+        // 命名龙蛋让给「龙蛋折跃门」规则。
+        //
+        // 折跃门的原版摆法里，龙蛋正下方那格本来就是基岩 —— 也就是说下面那条「基岩上的龙蛋」
+        // 判据在折跃门场景里同样成立。两条规则都开着时，如果这里不主动让路，
+        // 命名龙蛋会被抢先铺成返回传送门（曾经就是这个 bug）。判名字只认放置时记进存档的那颗蛋。
+        if (FdevoSettings.customEndGateway && level instanceof ServerLevel serverLevel
+                && EggGatewayStore.get(serverLevel)
+                        .eggName(serverLevel.dimension().identifier().toString(), pos) != null) {
+            return InteractionResult.PASS;
+        }
         BlockPos bedrock = pos.below();
         if (!level.getBlockState(bedrock).is(Blocks.BEDROCK)) {
+            return InteractionResult.PASS;
+        }
+        // 「龙蛋下面只有一个基岩」才算返回门：折跃门摆法里环上那 12 格也是基岩，
+        // 只要周围动过一块基岩，就说明摆的是折跃门，交给折跃门规则去处理。
+        if (EndGatewayHelper.hasAnyRingBedrock(level, pos)) {
             return InteractionResult.PASS;
         }
         if (level.isClientSide()) {

@@ -15,6 +15,7 @@
 | `endPortalFrameRecipe` | boolean | `false` | 末地传送门框架可合成：3 末影之眼 / 黑曜石+下界之星+黑曜石 / 3 末地石 → 1 个框架；关掉规则即卸载该配方 |
 | `fdevoEndGateway` | boolean | `false` | 可生成的末地折跃门：按原版摆法铺 12 格基岩（`y=±1` 十字 5 格、`y=±2` 柱心各 1 格）、中间放一个龙蛋，拿打火石右键龙蛋即生成一个末地折跃门；基岩不齐时右键不生效 |
 | `endGatewayItemMirror` | boolean | `false` | 折跃门镜像出入：从哪个面进就从目标折跃门的对面出（上面进→下面掉、左边进→右边出），六个面都是镜像，运动方向不变。对**掉落物和玩家**生效，生物/末影珍珠仍是原版行为。实现上在 `EndGatewayBlock#entityInside` 的 HEAD 接管（原版固定从目标折跃门底边中心出），传送后调 `Entity#setOldPosAndRot` 抹掉插值轨迹，所以看起来是「贴到入口面的一瞬间从对面穿出」；出口那一格被实心方块堵住时会顺着同方向再挪一格（最多 3 格），挪不出去就交还原版 |
+| `endGatewayPlayerCooldown` | boolean | `false` | 折跃门玩家传送冷却：同一个玩家穿过任意折跃门后，**40 tick（2 秒）**内不会再被任何折跃门传送。开启后**折跃门方块自带的冷却不再生效**——生物、掉落物、末影珍珠随便穿，只有玩家要等。原版冷却记在**方块**上（`TheEndGatewayBlockEntity#teleportCooldown`，换一扇门就能马上再穿；Carpet Igny 的 `endGatewayPortalNoCooldown` 直接去掉它），本条记在**玩家**身上，两条规则可以同时开（一个管门、一个管人）。实现：`EndGatewayBlockMixin` 在 `entityInside` 开头把方块的 `teleportCooldown` 清零（`GatewayCooldownAccess`），再用 `GatewayPlayerCooldownHelper.isBlocked` 判玩家冷却，冷却中直接取消这次 `entityInside`；只拦「再进一次」，已经挂上的传送不会被取消 |
 | `customEndGateway` | boolean | `false` | 龙蛋折跃门：龙蛋用铁砧改成**任意名字**、按原版摆法在四周摆好 **12 格基岩**，拿打火石右键即变末地折跃门（条件不满足会在动作栏提示原因）。本条规则**同时接管了原 `mineableEndGateway`**：开启后末地折跃门方块可以用镐挖掉（硬度 50 同黑曜石，挖掉不掉方块）。**同名配对**：同维度里两枚同名的龙蛋各开一扇门就互传，多出来的同名门先空着（末地维度里仍走原版自己找出口），异名永不配对。颜色由名字算出来（同名同色）：服务端把名字和颜色塞进方块实体 update tag（`TheEndGatewayBlockEntityMixin` 的 `fca_gateway_kind` / `fca_gateway_color`），客户端 `TheEndGatewayRendererMixin` 在 `extractRenderState` 之后改 `EndGatewayRenderState#color` 给光柱染色；亮灭节奏不碰——原版只在门刚生成（10 秒）和每次穿门后的 40 tick 冷却里把 `height` 写成非 0，所以彩色光柱也只在「生成」和「传送瞬间」闪，`EggGatewayBeam` 在同样这两个时刻补同色粉尘。名字靠 `Block#setPlacedBy` 记进世界存档（龙蛋没有方块实体，放置后名字本身会丢），配对用 `TheEndGatewayBlockEntity#setExitPosition` 双向写 `exit_portal`、不设 `ExactTeleport`。维度限制见 `customEndGatewayDimension` |
 | `customEndGatewayDimension` | string | `end` | 龙蛋折跃门允许生成的维度：`end` / `nether` / `overworld` / `any`。只限制「能不能用打火石把龙蛋点成折跃门」，已经开好的门在任何维度都照常互传 |
 | `barrierRecipe` | boolean | `false` | 屏障方块可合成：8 个红色染色玻璃围一圈 + 中间 1 基岩 → 1 个屏障方块（有序）；关掉规则即卸载该配方 |
@@ -37,7 +38,7 @@
 | `exitPortal` | boolean | `false` | 可生成的返回传送门：基岩上放龙蛋、主手拿打火石右键，就在这块基岩上生成一个和末地主岛一样的返回传送门（会登记进末地之战，所以能复活末影龙）；不在末地时只铺结构与末地石 |
 | `infiniteTraderTrades` | boolean | `false` | 游商无限交易：每一条交易都不会被用光（不再累加 `uses`），可以一直换；只影响游商，村民补货照旧 |
 | `persistentNamedTrader` | boolean | `false` | 不会消失的游商：命名后的游商不再倒计时消失；同时世界里只留一只——已有活着的游商就不再刷新，没有时才按原版倒计时与概率刷 |
-| `fdevoSweeper` | boolean | `false` | 扫地机：打开即把 `sweeper_dp` 数据包装进世界并挂上，由它定时清理掉落物（倒计时血条、抬头下蹲开菜单、矿车/船白名单都在包里；间隔与提示也在那个菜单里改）；关掉会先停循环再删包 |
+| `fdevoSweeper` | boolean | `false` | 扫地机：打开即把 `sweeper_dp` 数据包装进世界并挂上，由它定时清理掉落物（倒计时血条、抬头下蹲开菜单、矿车/船白名单都在包里；间隔与提示也在那个菜单里改）；关掉会先停循环再删包。**每次进入世界时扫地机是待机状态**（`sweeper:boot` 会把开关压回 0、血条隐藏，不播报），要开工得抬头看天 + 下蹲打开面板点 [开启]，或 `/fca sweeper on`（规则已经开着时也照样能启动）/ `/trigger sweeper.trigger set 3`；关掉之后重进世界保持关闭。实现见 `SweeperPack.sync`（待机）与 `SweeperPack.syncAndStart`（玩家主动打开时立刻启动） |
 
 > `safeElytra` 走 Fabric 的 `ServerLivingEntityEvents.ALLOW_DAMAGE` 拦伤害源，不需要 mixin：
 > 规则开时把玩家受到的 `fly_into_wall` 伤害直接拒绝，其它伤害（近战、火焰、摔落……）照旧。

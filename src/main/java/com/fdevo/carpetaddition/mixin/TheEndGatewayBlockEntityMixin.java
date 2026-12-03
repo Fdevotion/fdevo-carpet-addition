@@ -2,6 +2,7 @@ package com.fdevo.carpetaddition.mixin;
 
 import com.fdevo.carpetaddition.FdevoSettings;
 import com.fdevo.carpetaddition.helpers.rule.endGateway.EggGatewayStore;
+import com.fdevo.carpetaddition.helpers.rule.endGateway.GatewayCooldownAccess;
 import com.fdevo.carpetaddition.helpers.rule.endGateway.GatewayKindAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -12,6 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
 import net.minecraft.world.level.storage.ValueInput;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -27,12 +29,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * {@link GatewayKindAccess} 的字段里，由 {@code TheEndGatewayRendererMixin} 取值染色。</p>
  */
 @Mixin(TheEndGatewayBlockEntity.class)
-public abstract class TheEndGatewayBlockEntityMixin implements GatewayKindAccess {
+public abstract class TheEndGatewayBlockEntityMixin implements GatewayKindAccess, GatewayCooldownAccess {
     @Unique
     private String fcaGatewayKind;
 
     @Unique
     private int fcaGatewayColor;
+
+    @Shadow
+    private int teleportCooldown;
+
+    @Override
+    public int fcaTeleportCooldown() {
+        return this.teleportCooldown;
+    }
+
+    @Override
+    public void fcaSetTeleportCooldown(int value) {
+        this.teleportCooldown = value;
+    }
 
     @Override
     public String fcaGatewayKind() {

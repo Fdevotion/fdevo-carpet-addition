@@ -76,11 +76,13 @@ public class FdevoCarpetAddition implements ModInitializer {
         ChunkTicketViewPayload.register();
         // 「替换投影容器填充物」：服务端只推规则开关，真正的替换在客户端（生存助手）做。
         ReplaceFillerPayload.register();
+        // 龙蛋折跃门：改名后的龙蛋 + 打火石右键，直接变折跃门并互向配对（颜色由名字算）。
+        // 必须排在 ExitPortalHelper / EndGatewayHelper 前面：这三条规则用的是同一个「打火石点龙蛋」动作，
+        // 而折跃门的摆法里龙蛋正下方本来就是基岩，返回门那条的判据同样成立 —— 先注册的才能抢到这次点击。
+        // 它接管后再交给下面两条：转换完方块已经不是龙蛋，它们会自己 PASS。
+        CustomEndGatewayHelper.register();
         // 可生成的返回传送门：打火石右键「基岩上的龙蛋」，就地铺一座和主岛一样的返回传送门。
         ExitPortalHelper.register();
-        // 龙蛋折跃门：改名 MAX/MIN 的龙蛋 + 打火石右键，直接变折跃门并互向配对（红/蓝光柱）。
-        // 必须排在 EndGatewayHelper 前面：它先接管这次右键，转换完之后老回调看到的已经不是龙蛋，会自己 PASS。
-        CustomEndGatewayHelper.register();
         // 可生成的末地折跃门：12 格基岩摆成原版形 + 中间龙蛋，打火石右键龙蛋生成折跃门。
         EndGatewayHelper.register();
         // 更好的放置流体：副手冰/岩浆块 + 主手水桶/岩浆桶时，桶不消耗、消耗副手那块。

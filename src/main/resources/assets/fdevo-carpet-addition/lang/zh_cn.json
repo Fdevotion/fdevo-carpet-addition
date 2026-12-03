@@ -46,7 +46,7 @@
   "carpet.rule.deepslateGenerator.name": "深板岩刷石机",
   "carpet.rule.deepslateGenerator.desc": "高度 -10 到 -64 生效：岩浆遇水不再变成石头和圆石，而是变成深板岩圆石。深暗之域、繁茂洞穴、滴水石洞穴里不生效；源头岩浆旁边放水得到的黑曜石不受影响。",
   "carpet.rule.exitPortal.name": "可生成的返回传送门",
-  "carpet.rule.exitPortal.desc": "在基岩上放一个龙蛋，拿打火石右键龙蛋，就在那块基岩的位置生成一座和末地主岛一样的返回传送门（基岩环 + 末地石台座 + 末地传送门方块）。生成后摆 4 个末影水晶照样能复活末影龙。",
+  "carpet.rule.exitPortal.desc": "龙蛋正下方只有一块基岩、周围不放别的基岩时，拿打火石右键龙蛋，就在那块基岩的位置生成一座和末地主岛一样的返回传送门（基岩环 + 末地石台座 + 末地传送门方块）。周围只要摆过折跃门那种基岩环，就交给「龙蛋折跃门」规则；改过名字的龙蛋也不会触发返回门。生成后摆 4 个末影水晶照样能复活末影龙。",
   "carpet.rule.replaceFiller.name": "替换投影容器填充物",
   "carpet.rule.replaceFiller.desc": "允许用 /fca replace 改掉投影（Litematica）里容器中的填充物：副手当被替换物、主手当替换物；也能用 /fca replace grab 把投影容器里的假物品直接拿到副手。改之前会给 .litematic 留一份 .bak。",
   "carpet.rule.replaceFillerTypes.name": "替换哪些容器",
@@ -64,7 +64,7 @@
   "carpet.rule.betterStripping.name": "更好的去皮与雕刻",
   "carpet.rule.betterStripping.desc": "副手拿斧头、主手原木放下即变去皮原木；副手拿剪刀、主手南瓜放下即变雕刻南瓜。",
   "carpet.rule.fdevoSweeper.name": "扫地机",
-  "carpet.rule.fdevoSweeper.desc": "开启后挂载 sweeper_dp 数据包，由它定时清理地上的掉落物（倒计时血条、抬头下蹲开菜单、矿车/船白名单都在包里；间隔与提示也在菜单里改）。",
+  "carpet.rule.fdevoSweeper.desc": "开启后挂载 sweeper_dp 数据包，由它定时清理地上的掉落物（倒计时血条、抬头下蹲开菜单、矿车/船白名单都在包里；间隔与提示也在菜单里改）。每次进入世界时扫地机是**待机**状态，不会自己开工：抬头看天+下蹲打开面板点 [开启]，或在聊天栏敲 /trigger sweeper.trigger set 3、/fca sweeper on 才会开始；关掉以后重进世界也保持关闭。",
   "fca.sweeper.now": "[扫地机] 已执行一次清理",
   "fca.sweeper.rule_set": "[扫地机] %s = %s",
   "fca.sweeper.status": "[扫地机] 规则 %s，数据包 %s",
@@ -84,6 +84,8 @@
   "carpet.rule.customEndGateway.hint.ring": "需要像原版一样摆 12 格基岩：龙蛋上下各 1 格柱心，上下两层各 4 格十字，四角留空",
   "carpet.rule.endGatewayItemMirror.name": "折跃门掉落物镜像传送",
   "carpet.rule.endGatewayItemMirror.desc": "掉落物或玩家穿过末地折跃门时，从哪个面进去就从目标折跃门的对面出来：上面落进去下面掉出来、左边横向飞进去右边飞出来，上下前后左右六个面都是镜像对称的，动量方向不变。只对掉落物和玩家生效，生物和末影珍珠仍是原版行为（原版一律从目标折跃门底部出现）。出口那一格被实心方块挡住时会顺着同方向再挪一格。",
+  "carpet.rule.endGatewayPlayerCooldown.name": "折跃门玩家传送冷却",
+  "carpet.rule.endGatewayPlayerCooldown.desc": "同一个玩家穿过任意折跃门后，40 tick（2 秒）内不会再被任何折跃门传送。开启后折跃门方块自带的冷却不再生效：生物、掉落物、末影珍珠随便穿，只有玩家要等。原版冷却记在方块上（换一扇门就能马上再穿，Carpet Igny 的 endGatewayPortalNoCooldown 更是直接去掉），本条记在人身上，两条可以同时开：一个管门，一个管人。",
   "carpet.rule.customEndGatewayDimension.name": "龙蛋折跃门可用维度",
   "carpet.rule.customEndGatewayDimension.desc": "允许用打火石把龙蛋点成折跃门的维度：end（默认，只在末地）、nether、overworld、any（三界都能开）。只限制「能不能生成」；已经开好的门在任何维度都照常互传。"
 }

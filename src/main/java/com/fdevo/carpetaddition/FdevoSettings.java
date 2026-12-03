@@ -70,6 +70,22 @@ public final class FdevoSettings {
     public static boolean endGatewayItemMirror = false;
 
     /**
+     * 末地折跃门玩家传送冷却：开启后同一个玩家穿过任意折跃门，40 tick（2 秒）内不会再被任何折跃门传送。
+     *
+     * <p>原版的冷却记在<b>方块</b>身上（{@code TheEndGatewayBlockEntity#teleportCooldown}），
+     * 所以换一扇门就能立刻再穿；Carpet Igny 的 {@code endGatewayPortalNoCooldown} 更是把这段方块冷却
+     * 直接去掉。本规则换成记在<b>玩家</b>身上：两条规则可以同时开，一个是「门」，一个是「人」，
+     * 互不冲突。</p>
+     *
+     * <p>只拦「再进一次」：第一次进折跃门照常被传送；已经挂上的传送也不会被取消
+     * （原版是 {@code setAsInsidePortal} 之后在玩家自己的 tick 里完成的）。</p>
+     */
+    @Rule(
+            categories = {FDEVO, RuleCategory.FEATURE}
+    )
+    public static boolean endGatewayPlayerCooldown = false;
+
+    /**
      * 龙蛋折跃门：把龙蛋用铁砧改成任意名字，按原版摆法在四周摆好 12 格基岩，
      * 再拿打火石右键它，龙蛋就会原地变成末地折跃门。
      *

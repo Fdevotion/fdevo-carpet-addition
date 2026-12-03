@@ -49,6 +49,7 @@ public final class SweeperPack {
     private static final List<String> FILES = List.of(
             "data/minecraft/tags/function/load.json",
             "data/minecraft/tags/function/tick.json",
+            "data/sweeper/function/boot.mcfunction",
             "data/sweeper/function/gesture_check.mcfunction",
             "data/sweeper/function/gesture_trigger.mcfunction",
             "data/sweeper/function/load.mcfunction",
@@ -82,11 +83,12 @@ public final class SweeperPack {
         }
         if (FdevoSettings.fdevoSweeper) {
             RecipePacks.sync(server, PACK_NAME, true, files());
-            // 数据包的 load 函数是在这次资源重载里才跑的，记分板与血条要等它建好；
-            // 推迟一 tick 再启动，否则会报「Unknown scoreboard objective」。
+            // 数据包的 load 是在这次资源重载里跑的（它会按上次保存的开关恢复）；
+            // 紧接着我们把开关压回「待机」：每次进入世界都不自动开扫地机。
+            // 要开：抬头看天 + 下蹲打开面板点 [开启]，或 /fca sweeper on。
             server.execute(() -> {
                 if (server.isRunning() && FdevoSettings.fdevoSweeper) {
-                    run(server, "function sweeper:start");
+                    run(server, "function sweeper:boot");
                 }
             });
             return;
@@ -103,6 +105,28 @@ public final class SweeperPack {
         run(server, "tellraw @a " + OFF_MESSAGE);
         cleanUp(server);
         RecipePacks.sync(server, PACK_NAME, false, files());
+    }
+
+    /**
+     * 规则被玩家打开时用：装好数据包之后**立刻启动**扫地机。
+     *
+     * <p>和 {@link #sync} 的区别只在这一步——进世界时是待机（{@code sweeper:boot}），
+     * 玩家主动打开规则（{@code /fca sweeper on}）就该直接开工，不然还得再点一次菜单。</p>
+     */
+    public static void syncAndStart(MinecraftServer server) {
+        if (server == null) {
+            return;
+        }
+        if (!FdevoSettings.fdevoSweeper) {
+            sync(server);
+            return;
+        }
+        RecipePacks.sync(server, PACK_NAME, true, files());
+        server.execute(() -> {
+            if (server.isRunning() && FdevoSettings.fdevoSweeper) {
+                run(server, "function sweeper:start");
+            }
+        });
     }
 
     /** {@code /fca sweeper now}：直接调数据包的清理函数，返回是否执行成功。 */

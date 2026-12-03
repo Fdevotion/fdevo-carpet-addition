@@ -54,7 +54,7 @@ persisted in `world/carpet.conf`.
 
 | Minecraft | Status | Current |
 | --- | --- | --- |
-| 26.3 | maintained | 0.43.0 |
+| 26.3 | maintained | 0.44.0 |
 
 ## Links
 

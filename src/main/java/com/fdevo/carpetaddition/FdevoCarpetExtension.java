@@ -353,7 +353,7 @@ public class FdevoCarpetExtension implements CarpetExtension {
                 .then(Commands.literal("status").executes(context -> sweeperStatus(context.getSource())))
                 .then(Commands.literal("on")
                         .requires(FdevoCarpetExtension::isAdmin)
-                        .executes(context -> setRule(context.getSource(), "fdevoSweeper", "true")))
+                        .executes(context -> sweeperOn(context.getSource())))
                 .then(Commands.literal("off")
                         .requires(FdevoCarpetExtension::isAdmin)
                         .executes(context -> setRule(context.getSource(), "fdevoSweeper", "false")))
@@ -364,6 +364,24 @@ public class FdevoCarpetExtension implements CarpetExtension {
 
     private static boolean isAdmin(CommandSourceStack source) {
         return source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+    }
+
+    /**
+     * {@code /fca sweeper on}：打开规则，并且**立刻启动**扫地机。
+     *
+     * <p>规则本来就开着的时候 {@code rule.set} 不会触发「规则变了」的回调，所以这里要自己补一次
+     * {@link SweeperPack#syncAndStart}，否则玩家敲了 {@code on} 却什么都不发生（世界载入时是待机状态）。</p>
+     */
+    private int sweeperOn(CommandSourceStack source) {
+        boolean wasOn = FdevoSettings.fdevoSweeper;
+        if (setRule(source, "fdevoSweeper", "true") == 0) {
+            return 0;
+        }
+        if (wasOn) {
+            // 刚才值没变，回调没跑；这里补上「装包 + 启动」。
+            SweeperPack.syncAndStart(source.getServer());
+        }
+        return 1;
     }
 
     private int setRule(CommandSourceStack source, String ruleName, String value) {

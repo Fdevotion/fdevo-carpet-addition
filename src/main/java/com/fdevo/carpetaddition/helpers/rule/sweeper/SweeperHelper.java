@@ -1,5 +1,6 @@
 package com.fdevo.carpetaddition.helpers.rule.sweeper;
 
+import com.fdevo.carpetaddition.FdevoSettings;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.MinecraftServer;
 
@@ -25,7 +26,13 @@ public final class SweeperHelper {
         if (server == null) {
             return;
         }
-        SweeperPack.sync(server);
+        // 玩家主动把规则打开 → 立刻开工；规则关掉 → 拆包并清干净。
+        // 进世界那条路径走的是 SweeperPack.sync（待机）。
+        if (FdevoSettings.fdevoSweeper) {
+            SweeperPack.syncAndStart(server);
+        } else {
+            SweeperPack.sync(server);
+        }
     }
 
     /** {@code /fca sweeper now}：调数据包的 {@code sweeper:sweep}。 */
