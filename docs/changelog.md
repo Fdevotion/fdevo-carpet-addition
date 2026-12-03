@@ -1,5 +1,13 @@
 # 更新记录
 
+## 0.43.0
+
+### 规则持久化（`/fca` 不用再配 `/carpet setDefault`）
+
+- `/fca <规则> <值>` 改完**直接写进 `<世界>/carpet.conf`**（同名行会被替换，不会堆两行），重进世界、重启服务器都保留。以前它只改内存，得再敲一次 Carpet 的命令才留得住，而 Carpet 26.3 的 `/carpet setDefault` 实际上只是往世界配置落一行、规则却仍显示 `modified value`，很容易让人以为「设不了默认」。
+- 新增 `/fca setDefault <规则> <值>`：除了改当前世界的值，还写一份 `config/carpet/default_carpet.conf`，给「没有自己 `carpet.conf` 的世界」当默认值。
+- 写盘失败（比如世界目录只读）只提示不报错，规则在当前会话里仍然生效。
+
 ## 0.42.0
 
 ### 龙蛋折跃门

@@ -43,7 +43,7 @@ fdevo 的 Carpet 附属模组：把「折跃门」「投影容器」「刷怪笼
 
 | 游戏版本 | 开发状态 | 当前版本 |
 | --- | --- | --- |
-| 26.3 | 维护中 | 0.42.0 |
+| 26.3 | 维护中 | 0.43.0 |
 
 ## 文档
 
@@ -55,13 +55,13 @@ fdevo 的 Carpet 附属模组：把「折跃门」「投影容器」「刷怪笼
 
 ## 下载
 
-- [GitHub Releases](https://github.com/Fdevotion/fdevo-carpet-addition/releases/latest) — `fdevo-carpet-addition-0.42.0.jar`
+- [GitHub Releases](https://github.com/Fdevotion/fdevo-carpet-addition/releases/latest) — `fdevo-carpet-addition-0.43.0.jar`
 
 ## 快速开始
 
 1. 装好 Fabric Loader 0.20.1+、Java 25、Fabric API、[Carpet](https://modrinth.com/mod/carpet) 26.3
 2. 把本模组的 jar 丢进 `mods/`
-3. 游戏里 `/fca` 看有哪些规则，`/fca <规则> true` 打开；想长期生效用 `/carpet setDefault <规则> true`
+3. 游戏里 `/fca` 看有哪些规则，`/fca <规则> true` 打开——**改完自动写进 `<世界>/carpet.conf`，重进世界仍然有效**；想让新世界也默认开启就加一句 `/fca setDefault <规则> true`
 4. 想玩自定义折跃门：`/fca customEndGateway true`（在主世界玩还要 `/fca customEndGatewayDimension any` 或 `overworld`）→ 拿龙蛋用铁砧改名（比如 `ALPHA`）→ 按原版摆 12 格基岩 → 打火石右键龙蛋，或直接右键环上任意一块基岩；再找一个同名龙蛋开第二扇门，两扇门会自动配对
 
 ## 许可

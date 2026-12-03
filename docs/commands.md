@@ -10,7 +10,8 @@
 | `/fca` | 列出规则分类（`[Feature] [Survival] [FCA]`） |
 | `/fca <分类>` | 列出该分类下的所有规则和当前值 |
 | `/fca <规则>` | 查看一条规则：类型、当前值、默认值、可选值（多选值会列出 `Options:`） |
-| `/fca <规则> <值>` | 临时修改，**只对当前世界生效**，重启后回落到默认值 |
+| `/fca <规则> <值>` | 改规则，**并立刻写进 `<世界>/carpet.conf`**（重进世界、重启服务器都保留） |
+| `/fca setDefault <规则> <值>` | 改规则，同时写世界配置和 `config/carpet/default_carpet.conf`（新世界也用它） |
 | `/fca sweeper status\|on\|off\|now` | 看 / 开关扫地机数据包，`now` 立刻扫一次 |
 | `/fca cl ...` | 区块加载器相关子命令 |
 | `/fca zone clear ...` | 观察者区域相关子命令 |
@@ -20,11 +21,16 @@
 | 命令 | 作用 |
 | --- | --- |
 | `/carpet <规则>` | 查看规则 |
-| `/carpet <规则> <值>` | 临时修改 |
-| `/carpet setDefault <规则> <值>` | 修改默认值，**写进 `world/carpet.conf`，重启后仍然有效** |
+| `/carpet <规则> <值>` | 只改内存里的值，重进世界就回到配置文件里的值 |
+| `/carpet setDefault <规则> <值>` | Carpet 自己的持久化入口 |
 
-> 0.39.0 起本模组的规则也并入了 Carpet 的主管理器，所以上面两条命令对 `fca` 的规则同样适用。
-> 想永久生效请用 `/carpet setDefault`，`/fca <规则> <值>` 只是当前世界的临时值。
+> 0.39.0 起本模组的规则也并入了 Carpet 的主管理器，所以上面这些命令对 `fca` 的规则同样适用。
+>
+> **0.43.0 起不用再记两套语义**：`/fca <规则> <值>` 改完会直接把 `规则 值` 写进当前世界的
+> `carpet.conf`，重进世界照样有效；`/fca setDefault <规则> <值>` 额外写一份
+> `config/carpet/default_carpet.conf`，给「没有自己 carpet.conf 的世界」当默认值。
+> 早期版本里 `Carpet 26.3` 的 `/carpet setDefault` 只是往世界配置落一行、规则却仍显示
+> `modified value`，容易让人以为没生效——现在两条路都写盘，看 `carpet.conf` 就知道生效了。
 
 ## `/fsa`（客户端命令，需要 Litematica）
 

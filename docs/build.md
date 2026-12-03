@@ -18,7 +18,7 @@ gradlew.bat build          # Windows
 ./gradlew build            # Linux / macOS
 ```
 
-产物：`build/libs/fdevo-carpet-addition-0.42.0.jar`，丢进 `mods/` 即可。
+产物：`build/libs/fdevo-carpet-addition-0.43.0.jar`，丢进 `mods/` 即可。
 
 > 只想编服务端那部分、暂时不想要投影容器界面的话，可以删掉 `src/main/java/com/fdevo/carpetaddition/client/` 下的
 > `ProjectedContainers` / `ProjectedContainerScreen` / `FcaProjectionApi` 三个类，以及 `build.gradle` 里 litematica/malilib
@@ -29,7 +29,7 @@ gradlew.bat build          # Windows
 仓库里带了 `tools/gh-publish.gradle`（不依赖 git / gh 命令行，直接走 REST API）：
 
 ```sh
-gradlew.bat ghPublish -PghOwner=Fdevotion -PghRepo=fdevo-carpet-addition -PghTokenFile=tools/.gh-token -PghTag=v0.42.0
+gradlew.bat ghPublish -PghOwner=Fdevotion -PghRepo=fdevo-carpet-addition -PghTokenFile=tools/.gh-token -PghTag=v0.43.0
 ```
 
 `tools/.gh-token` 里放一行 classic PAT（`repo` 权限），该文件已被 `.gitignore` 忽略。

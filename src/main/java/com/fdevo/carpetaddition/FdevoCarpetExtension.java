@@ -9,6 +9,7 @@ import carpet.api.settings.SettingsManager;
 import carpet.utils.Translations;
 import com.fdevo.carpetaddition.helpers.ConfigPrune;
 import com.fdevo.carpetaddition.helpers.FcaConfMigration;
+import com.fdevo.carpetaddition.helpers.FcaRulePersistence;
 import com.fdevo.carpetaddition.helpers.SettingsMigration;
 import com.fdevo.carpetaddition.helpers.rule.barrierRecipe.BarrierRecipe;
 import com.fdevo.carpetaddition.helpers.rule.dyedTerracotta.DyedTerracottaRecipes;
@@ -143,6 +144,7 @@ public class FdevoCarpetExtension implements CarpetExtension {
                 .then(categoryNode("Survival"))
                 .then(categoryNode("fdevo"))
                 .then(categoryNode("Fdevo"))
+                .then(setDefaultNode())
                 .then(Commands.argument("rule", StringArgumentType.word())
                         .suggests((context, builder) -> SharedSuggestionProvider.suggest(ruleNames(), builder))
                         .executes(context -> showRule(context.getSource(),
@@ -152,6 +154,25 @@ public class FdevoCarpetExtension implements CarpetExtension {
                                 .executes(context -> setRuleValue(context.getSource(),
                                         StringArgumentType.getString(context, "rule"),
                                         StringArgumentType.getString(context, "value"))))));
+    }
+
+    /**
+     * {@code /fca setDefault <规则> <值>}：改值 + 写进世界 {@code carpet.conf} + 写进
+     * {@code config/carpet/default_carpet.conf}。
+     *
+     * <p>两者都写的原因：世界配置只管当前世界；默认配置管「没有自己 carpet.conf 的世界」。
+     * Carpet 自带的 {@code /carpet setDefault} 在 26.3 里只落世界配置，新世界照样回到默认值，
+     * 所以这里补一个语义完整的入口。</p>
+     */
+    private LiteralArgumentBuilder<CommandSourceStack> setDefaultNode() {
+        return Commands.literal("setDefault")
+                .requires(FdevoCarpetExtension::isAdmin)
+                .then(Commands.argument("rule", StringArgumentType.word())
+                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(ruleNames(), builder))
+                        .then(Commands.argument("value", StringArgumentType.greedyString())
+                                .executes(context -> setRuleAsDefault(context.getSource(),
+                                        StringArgumentType.getString(context, "rule"),
+                                        StringArgumentType.getString(context, "value")))));
     }
 
     /** 所有规则名，用于补全。 */
@@ -207,7 +228,7 @@ public class FdevoCarpetExtension implements CarpetExtension {
         return 1;
     }
 
-    /** {@code /fca <规则> <值>}：等价于 {@code /carpet <规则> <值>}。 */
+    /** {@code /fca <规则> <值>}：改值，并立刻写进当前世界的 carpet.conf。 */
     private int setRuleValue(CommandSourceStack source, String ruleName, String value) {
         CarpetRule<?> rule = rules().getCarpetRule(ruleName);
         if (rule == null) {
@@ -222,8 +243,38 @@ public class FdevoCarpetExtension implements CarpetExtension {
         }
         String shown = RuleHelper.toRuleString(rule.value());
         source.sendSuccess(() -> Component.literal(rule.name() + ": " + shown), false);
-        source.sendSuccess(() -> Component.translatable("fca.command.permanent_hint", rule.name(), shown), false);
+        // 顺手落盘：/carpet 的 setDefault 各版本行为不一致，这里语义固定 —— 写世界 carpet.conf，
+        // 重进世界/重启服务器都保留；新世界要默认值请用 /fca setDefault。
+        boolean saved = FcaRulePersistence.persistWorld(source.getServer(), ruleName, shown);
+        source.sendSuccess(() -> Component.translatable(saved
+                ? "fca.command.saved_hint"
+                : "fca.command.save_failed", rule.name(), shown), false);
         return 1;
+    }
+
+    /** {@code /fca setDefault <规则> <值>}：改值 + 写世界配置 + 写全局默认配置。 */
+    private int setRuleAsDefault(CommandSourceStack source, String ruleName, String value) {
+        CarpetRule<?> rule = rules().getCarpetRule(ruleName);
+        if (rule == null) {
+            source.sendFailure(Component.literal("[fca] 不存在规则 " + ruleName));
+            return 0;
+        }
+        try {
+            rule.set(source, value);
+        } catch (InvalidRuleValueException e) {
+            source.sendFailure(Component.literal("[fca] 设置 " + ruleName + " 失败：" + e.getMessage()));
+            return 0;
+        }
+        String shown = RuleHelper.toRuleString(rule.value());
+        boolean world = FcaRulePersistence.persistWorld(source.getServer(), ruleName, shown);
+        boolean global = FcaRulePersistence.persistDefault(ruleName, shown);
+        source.sendSuccess(() -> Component.literal(rule.name() + ": " + shown), false);
+        if (world && global) {
+            source.sendSuccess(() -> Component.translatable("fca.command.default_saved", rule.name(), shown), false);
+            return 1;
+        }
+        source.sendSuccess(() -> Component.translatable("fca.command.save_failed", rule.name(), shown), false);
+        return 0;
     }
 
     /** 分类浏览节点：Carpet 的按钮会把分类名原样当参数发过来，所以大小写都注册一份。 */
@@ -328,6 +379,7 @@ public class FdevoCarpetExtension implements CarpetExtension {
             return 0;
         }
         source.sendSuccess(() -> Component.translatable("fca.sweeper.rule_set", ruleName, String.valueOf(rule.value())), false);
+        FcaRulePersistence.persistWorld(source.getServer(), ruleName, RuleHelper.toRuleString(rule.value()));
         return 1;
     }
 
