@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: 规则清单和用法
-    url: https://github.com/itooken/fdevo-carpet-addition#readme
-    about: 每条规则的类型、默认值和说明都在 README 的表格里
+    url: https://github.com/Fdevotion/fdevo-carpet-addition#readme
+    about: 每条规则的类型、默认值和说明都在 README 和 docs/rules.md 里
   - name: 下载最新版本
-    url: https://github.com/itooken/fdevo-carpet-addition/releases/latest
+    url: https://github.com/Fdevotion/fdevo-carpet-addition/releases/latest
     about: 发布页有 jar 附件和更新说明

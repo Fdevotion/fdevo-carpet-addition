@@ -76,12 +76,12 @@
   "fca.command.permanent_hint": "?????? /carpet setDefault %s %s",
   "carpet.rule.fdevoEndGateway.name": "可生成的末地折跃门",
   "carpet.rule.fdevoEndGateway.desc": "按原版折跃门的摆法铺 12 格基岩（y=±1 十字 5 格、y=±2 柱心各 1 格）、中间放一个龙蛋，拿打火石右键龙蛋就生成一个末地折跃门。",
-  "carpet.rule.mineableEndGateway.name": "末地折跃门方块可挖掘",
-  "carpet.rule.mineableEndGateway.desc": "开启后可以用镐子挖末地折跃门方块，硬度与黑曜石相同，挖掉不掉落方块（非镐子挖不动）。",
+  "carpet.rule.customEndGateway.name": "龙蛋折跃门",
+  "carpet.rule.customEndGateway.desc": "把龙蛋用铁砧改成任意名字，按原版摆法在四周摆好 12 格基岩，再用打火石右键它，龙蛋就原地变成末地折跃门；同时接管「折跃门方块可挖掘」——开着这条规则时折跃门方块能用镐挖掉（硬度同黑曜石，挖掉不掉方块）。同名配对：同维度里两枚同名的龙蛋各开一扇门就互传（多出来的同名门先空着，在末地维度里仍走原版自己找出口的逻辑；异名的门永远不会配到一起）。颜色由名字算出来、同名同色：光柱由客户端染色，亮灭完全跟原版——门刚生成时一根通到建筑高度的光柱，之后每次有东西穿门在 40 tick（约 2 秒）冷却里闪一下；服务端在同样这两个时刻撒同色粉尘，所以没装模组的客户端也能在传送瞬间看到颜色。名字只在摆放那一刻记录，被推走或掉落会丢。条件不满足时（维度不对、基岩环不完整）会在动作栏提示原因。",
+  "carpet.rule.customEndGateway.hint.dimension": "这个维度不能生成折跃门（当前设置：%s，可用 /fca customEndGatewayDimension 改）",
+  "carpet.rule.customEndGateway.hint.ring": "需要像原版一样摆 12 格基岩：龙蛋上下各 1 格柱心，上下两层各 4 格十字，四角留空",
   "carpet.rule.endGatewayItemMirror.name": "折跃门掉落物镜像传送",
   "carpet.rule.endGatewayItemMirror.desc": "掉落物或玩家穿过末地折跃门时，从哪个面进去就从目标折跃门的对面出来：上面落进去下面掉出来、左边横向飞进去右边飞出来，上下前后左右六个面都是镜像对称的，动量方向不变。只对掉落物和玩家生效，生物和末影珍珠仍是原版行为（原版一律从目标折跃门底部出现）。出口那一格被实心方块挡住时会顺着同方向再挪一格。",
-  "carpet.rule.customEndGateway.name": "龙蛋折跃门",
-  "carpet.rule.customEndGateway.desc": "把龙蛋用铁砧改成任意名字，按原版摆法在四周摆好 12 格基岩，再用打火石右键它，龙蛋就原地变成末地折跃门。同名配对：同维度里两枚同名的龙蛋各开一扇门就互传（多出来的同名门先空着，在末地维度里仍走原版自己找出口的逻辑；异名的门永远不会配到一起）。颜色由名字算出来、同名同色：光柱由客户端染色，亮灭完全跟原版——门刚生成时一根通到建筑高度的光柱，之后每次有东西穿门在 40 tick（约 2 秒）冷却里闪一下；服务端在同样这两个时刻撒同色粉尘，所以没装模组的客户端也能在传送瞬间看到颜色。名字只在摆放那一刻记录，被推走或掉落会丢。",
   "carpet.rule.customEndGatewayDimension.name": "龙蛋折跃门可用维度",
   "carpet.rule.customEndGatewayDimension.desc": "允许用打火石把龙蛋点成折跃门的维度：end（默认，只在末地）、nether、overworld、any（三界都能开）。只限制「能不能生成」；已经开好的门在任何维度都照常互传。"
 }

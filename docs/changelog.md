@@ -1,5 +1,24 @@
 # 更新记录
 
+## 0.42.0
+
+### 龙蛋折跃门
+
+- **点环上基岩也能开门**：以前必须把准星对准中间那颗龙蛋，而 12 格基岩环的上沿正好和玩家眼睛齐平——站姿下射线永远先打到基岩，看着就像「点了没反应」。现在点龙蛋**或**点环上任意一块基岩都会开门（`EndGatewayHelper.resolveEgg` / `eggForRingBlock`）。
+- **新增 `customEndGatewayDimension`**（`end` / `nether` / `overworld` / `any`，默认 `end`）：限制哪些维度里能把命名龙蛋变成折跃门。条件不满足时会在动作栏提示原因（以前会静默落到原版龙蛋的右键传送，蛋自己跑掉）。
+- **`mineableEndGateway` 并入 `customEndGateway`**：不再单独存在，开着 `customEndGateway` 时折跃门方块就是黑曜石硬度、只能用镐挖、不掉落；关掉就是原版不可破坏。老的 `mineableEndGateway` 配置项会被 Carpet 忽略并由 `ConfigPrune` 清掉。
+
+### 投影容器界面
+
+- 规则没开时按鼠标中键**不再弹提示**（中键本来是选取方块，误按很吵）；准星没对着方块、方块不是投影里的容器也静默处理，只保留「没装 Litematica」「读取投影失败」「FAF 找不到 FCA」三种真错误的提示。`/fsa replace` 命令在规则没开时仍会报错。
+
+## 0.41.0
+
+- `customEndGateway`：任意名字的龙蛋 + 12 格基岩 + 打火石生成末地折跃门，同名两扇门自动配对，光柱颜色由名字算出（客户端染色）。
+- `endGatewayItemMirror`：掉落物与玩家从哪个面进，就从对面门的对应面出，动量保留。
+- `silkTouchSpawner`：精准采集镐挖刷怪笼，连同生物数据一起带走，放回去还是原来那只。
+- 投影容器界面支持带旋转 / 镜像摆放的投影。
+
 ## 从 0.1.0 升级（配置自动迁移）
 
 0.1.0 的命令是 `/fdevocarpet`、规则名带 `fdevo` 前缀、配置写在 `world/fdevocarpet.conf`。现在都改了：
@@ -22,4 +41,3 @@
 `world/fca.conf.bak`，并打 `[fca] pruned N obsolete setting(s) from fca.conf: ...`。
 没有要删的键时不写盘。注意 Carpet 自己在读配置阶段仍会先打一行
 `[CM]: ... Setting <名> is not a valid rule - ignoring...`，那是 Carpet 的正常提示，清理发生在其后。
-

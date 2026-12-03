@@ -3,7 +3,11 @@ package com.fdevo.carpetaddition.helpers.rule.endGateway;
 import com.fdevo.carpetaddition.FdevoSettings;
 
 /**
- * 「末地折跃门方块可挖掘」规则的行为出口。
+ * 「末地折跃门方块可挖掘」的行为出口。
+ *
+ * <p>这条能力已经并进 {@code customEndGateway}（0.42.0 起不再单独提供规则），
+ * 所以 {@link #enabled()} 直接看 {@code customEndGateway}：只要开着龙蛋折跃门，
+ * 折跃门方块就能被镐挖掉。</p>
  *
  * <p>原版 {@code end_gateway} 的硬度是 -1（{@code Blocks#END_GATEWAY} 用
  * {@code Properties.of().noCollission().randomTicks().strength(-1.0F, 3_600_000.0F) ...}），
@@ -24,6 +28,7 @@ public final class MineableEndGatewayHelper {
     }
 
     public static boolean enabled() {
-        return FdevoSettings.mineableEndGateway;
+        // 已并入 customEndGateway：开龙蛋折跃门就同时获得「折跃门可挖」。
+        return FdevoSettings.customEndGateway;
     }
 }

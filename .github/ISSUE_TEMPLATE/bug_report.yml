@@ -21,7 +21,7 @@ body:
     attributes:
       label: FCA 版本
       description: 在 Mod Menu 里能看到，或者看 mods 里的 jar 文件名
-      placeholder: 0.41.0
+      placeholder: 0.42.0
     validations:
       required: true
 

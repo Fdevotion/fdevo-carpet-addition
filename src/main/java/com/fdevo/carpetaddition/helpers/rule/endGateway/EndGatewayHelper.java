@@ -57,6 +57,34 @@ public final class EndGatewayHelper {
         return true;
     }
 
+    /**
+     * 点到基岩环上的某一格时，反推出环中间那颗龙蛋的位置（没有就返回 null）。
+     *
+     * <p>为什么需要：玩家站在地板上时眼睛高度（约 1.62 格）正好和环的上层基岩齐平，
+     * 射线几乎是先打到上层那 5 格基岩，很难直接点到中间那颗蛋。允许「点环上的基岩」
+     * 也算点到蛋，手感才对。</p>
+     */
+    public static BlockPos eggForRingBlock(Level level, BlockPos hitPos) {
+        for (int[] offset : BEDROCK_OFFSETS) {
+            BlockPos eggPos = hitPos.offset(-offset[0], -offset[1], -offset[2]);
+            if (level.getBlockState(eggPos).is(Blocks.DRAGON_EGG)) {
+                return eggPos;
+            }
+        }
+        return null;
+    }
+
+    /** 点到的东西本身是龙蛋、或者是围住龙蛋的基岩环时，返回蛋的位置；都不满足返回 null。 */
+    public static BlockPos resolveEgg(Level level, BlockPos hitPos) {
+        if (level.getBlockState(hitPos).is(Blocks.DRAGON_EGG)) {
+            return hitPos;
+        }
+        if (level.getBlockState(hitPos).is(Blocks.BEDROCK)) {
+            return eggForRingBlock(level, hitPos);
+        }
+        return null;
+    }
+
     private static InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
         if (!FdevoSettings.fdevoEndGateway || hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
@@ -64,8 +92,8 @@ public final class EndGatewayHelper {
         if (!player.getMainHandItem().is(Items.FLINT_AND_STEEL)) {
             return InteractionResult.PASS;
         }
-        BlockPos pos = hit.getBlockPos();
-        if (!level.getBlockState(pos).is(Blocks.DRAGON_EGG)) {
+        BlockPos pos = resolveEgg(level, hit.getBlockPos());
+        if (pos == null) {
             return InteractionResult.PASS;
         }
         // 基岩不齐就不动手：既避免误把普通龙蛋点没，也保证「按原版摆放」这条前提。

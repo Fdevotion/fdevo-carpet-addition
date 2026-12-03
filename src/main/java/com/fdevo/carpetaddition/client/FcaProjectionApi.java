@@ -25,12 +25,12 @@ public final class FcaProjectionApi {
             return false;
         }
         if (!ReplaceFillerClient.isRuleEnabled()) {
-            minecraft.player.sendSystemMessage(Component.literal("[fca] 规则没开：先 /fca replaceFiller true"));
+            // 规则没开就什么都不做：这个按键多数时候是误按，弹提示反而烦人。
             return false;
         }
         HitResult hit = minecraft.hitResult;
         if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) {
-            minecraft.player.sendSystemMessage(Component.literal("[fca] 准星没有对着方块"));
+            // 没对着方块也保持安静：鼠标中键本来是「选取方块」，乱弹提示很吵。
             return false;
         }
         ProjectedContainers.View view;
@@ -46,7 +46,7 @@ public final class FcaProjectionApi {
             return false;
         }
         if (view == null) {
-            minecraft.player.sendSystemMessage(Component.literal("[fca] 准星对着的方块不是投影里的容器"));
+            // 对着的方块不是投影里的容器：同样保持安静（多半只是想选取方块）。
             return false;
         }
         minecraft.setScreenAndShow(new ProjectedContainerScreen(view));

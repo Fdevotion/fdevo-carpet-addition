@@ -34,7 +34,7 @@ AMS / TIS / REMS 能出现，是因为它们把规则注册进了主管理器。
 - `.../helpers/ConfigPrune.java` — 清理 `fca.conf` 里已删除规则的残留键
 - `.../helpers/rule/safeElytra/SafeElytraHelper.java` — 撞墙伤害拦截（Fabric `ALLOW_DAMAGE`）
 - `.../helpers/rule/endGateway/EndGatewayHelper.java` — 12 格基岩 + 龙蛋 → 折跃门（Fabric 右键事件）
-- `.../helpers/rule/endGateway/MineableEndGatewayHelper.java` — 折跃门方块硬度开关（配 `BlockStateBaseMixin`）
+- `.../helpers/rule/endGateway/MineableEndGatewayHelper.java` — 折跃门方块硬度开关（已并入 `customEndGateway`，配 `BlockStateBaseMixin`）
 - `.../helpers/rule/mineableEndPortalFrame/MineableEndPortalFrameHelper.java` — 末地门框架硬度开关 + 破坏后掉本体（`PlayerBlockBreakEvents.AFTER`）
 - `.../helpers/rule/customizedEndPortal/CustomizedEndPortalHelper.java` — 末地门方块硬度开关
 - `.../helpers/rule/manualOxidation/ManualOxidationHelper.java` — 水瓶+潜行+右键推进铜的氧化阶段（Fabric `UseBlockCallback`）

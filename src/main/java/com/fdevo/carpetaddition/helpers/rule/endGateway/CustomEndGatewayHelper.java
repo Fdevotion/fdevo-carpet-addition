@@ -5,7 +5,9 @@ import com.fdevo.carpetaddition.FdevoSettings;
 import java.util.Locale;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -28,7 +30,8 @@ import net.minecraft.world.phys.BlockHitResult;
  * 的龙蛋开出来的门互传，{@code ALPHA} 和 {@code BETA} 之间不会连——名字就是频道。</p>
  *
  * <p>生成条件和原版一样：必须摆出 12 格基岩环（复用
- * {@link EndGatewayHelper#hasVanillaBedrockRing(Level, BlockPos)}），随便往地上一放点不着。</p>
+ * {@link EndGatewayHelper#hasVanillaBedrockRing(Level, BlockPos)}），随便往地上一放点不着。
+ * 条件不满足时会在动作栏提示原因（维度不对 / 基岩环不完整），不再「点了没反应」。</p>
  *
  * <p>颜色由名字算出来（{@link EggGatewayStore#colorFor(String)}），同名两扇门同色。
  * 服务端把名字和颜色写进方块实体 update tag（{@code TheEndGatewayBlockEntityMixin}），
@@ -59,8 +62,9 @@ public final class CustomEndGatewayHelper {
         if (tool.getItem() != Items.FLINT_AND_STEEL) {
             return InteractionResult.PASS;
         }
-        BlockPos pos = hit.getBlockPos();
-        if (!level.getBlockState(pos).is(Blocks.DRAGON_EGG)) {
+        // 站姿下射线常常先打到环上的基岩，所以「点到基岩环」也算点到中间那颗龙蛋。
+        BlockPos pos = EndGatewayHelper.resolveEgg(level, hit.getBlockPos());
+        if (pos == null) {
             return InteractionResult.PASS;
         }
         if (level.isClientSide()) {
@@ -69,10 +73,6 @@ public final class CustomEndGatewayHelper {
         }
 
         ServerLevel serverLevel = (ServerLevel) level;
-        if (!dimensionAllowed(serverLevel)) {
-            // 维度限制：默认只允许在末地开门，其它维度点不着。
-            return InteractionResult.PASS;
-        }
         EggGatewayStore store = EggGatewayStore.get(serverLevel);
         String dimension = serverLevel.dimension().identifier().toString();
         String name = store.eggName(dimension, pos);
@@ -80,9 +80,18 @@ public final class CustomEndGatewayHelper {
             // 不是改名过的龙蛋：交给 fdevoEndGateway（基岩环摆法）或原版。
             return InteractionResult.PASS;
         }
+        if (!dimensionAllowed(serverLevel)) {
+            // 维度限制：默认只允许在末地开门；提示一下免得玩家以为规则坏了。
+            // 这里「吃掉」这次右键，否则会落到原版龙蛋的右键传送，蛋自己跑掉。
+            hint(player, Component.translatable(
+                    "carpet.rule.customEndGateway.hint.dimension", FdevoSettings.customEndGatewayDimension));
+            return InteractionResult.SUCCESS_SERVER;
+        }
         if (!EndGatewayHelper.hasVanillaBedrockRing(level, pos)) {
-            // 改过名但没摆基岩环：和原版一样点不着，交回别的规则/原版。
-            return InteractionResult.PASS;
+            // 改过名但没摆基岩环：和原版一样点不着，提示摆法（同样吃掉右键，不让蛋乱跑）。
+            hint(player, Component.translatable(
+                    "carpet.rule.customEndGateway.hint.ring"));
+            return InteractionResult.SUCCESS_SERVER;
         }
 
         int color = EggGatewayStore.colorFor(name);
@@ -123,6 +132,13 @@ public final class CustomEndGatewayHelper {
                 name, pos, dimension, partnerPos == null ? "none" : partnerPos.toShortString());
 
         return InteractionResult.SUCCESS_SERVER;
+    }
+
+    /** 在动作栏给玩家一句提示（26.3 里 {@code Player} 只有一个参数的 sendSystemMessage，动作栏要用 ServerPlayer 的重载）。 */
+    private static void hint(Player player, Component message) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.sendSystemMessage(message, true);
+        }
     }
 
     /** 规则 {@code customEndGatewayDimension} 的维度开关；只限制「能不能点成折跃门」。 */

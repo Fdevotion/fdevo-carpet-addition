@@ -52,19 +52,6 @@ public final class FdevoSettings {
     public static boolean fdevoEndGateway = false;
 
     /**
-     * 可挖掘的末地折跃门方块：开启后可以用镐子挖 {@code end_gateway}，
-     * 硬度按黑曜石算（50），挖掉不掉落方块。
-     *
-     * <p>原版 {@code end_gateway} 硬度是 -1，所以这里靠
-     * {@code BlockStateBase#getDestroySpeed} 的 mixin 换硬度；
-     * 「必须用镐子」在 {@code getDestroyProgress} 里挡。</p>
-     */
-    @Rule(
-            categories = {FDEVO, RuleCategory.FEATURE}
-    )
-    public static boolean mineableEndGateway = false;
-
-    /**
      * 折跃门掉落物镜像传送：掉落物从折跃门上面进去，就从目标折跃门的下面出来；
      * 从左边横向飞进去，就从目标折跃门的右边飞出来——六个面都按「对面」出。
      *
@@ -101,7 +88,11 @@ public final class FdevoSettings {
      * 亮灭节奏完全跟着原版走。</p>
      *
      * <p>生成条件：一是摆法要和原版一样（12 格基岩，见 {@code EndGatewayHelper#hasVanillaBedrockRing}），
-     * 二是维度要满足 {@code customEndGatewayDimension}（默认只在末地）。</p>
+     * 二是维度要满足 {@code customEndGatewayDimension}（默认只在末地）；条件不满足时会在动作栏
+     * 提示原因，而不是像以前那样「点了没反应」。</p>
+     *
+     * <p>本条规则也接管了原来单独的「可挖掘的末地折跃门」（{@code mineableEndGateway}，已并入）：
+     * 开启后折跃门方块可以用镐挖掉，硬度按黑曜石算，挖掉不掉落方块。</p>
      */
     @Rule(
             categories = {FDEVO, RuleCategory.FEATURE}
